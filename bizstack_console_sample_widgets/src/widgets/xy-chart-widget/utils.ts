@@ -18,7 +18,9 @@ import {
     getDataStatistics,
     getEnforcedGroupYAxisBy,
     getMetricDisplayNameAndUnit,
+    getValueFromNumericValueSettings,
     HorizontalPosition,
+    isGenericNumericValueSettingsError,
     MultiMetricsDataPoint,
     TFunction,
     TimeRangeParams,
@@ -102,9 +104,19 @@ const createOneSeries = (params: {
             const rangeStrokeWidth = targetRangeStyle?.strokeWidth ?? 1.5;
             const rangeStrokeOpacity = targetRangeStyle?.strokeOpacity ?? 1;
 
+            const startValue = getValueFromNumericValueSettings(targetRange.value, {
+                entity: params.extNumericMetricInfo.entity,
+            });
+            const endValue = getValueFromNumericValueSettings(targetRange.endValue, {
+                entity: params.extNumericMetricInfo.entity,
+            });
+            if (typeof startValue !== 'number' || (endValue !== undefined && isGenericNumericValueSettingsError(endValue))) {
+                return;
+            }
+
             const rangeDataItem = params.yAxis.makeDataItem({
-                value: targetRange.value,
-                endValue: targetRange.endValue,
+                value: startValue,
+                endValue: endValue,
                 above: true,
             });
             const range = params.yAxis.createAxisRange(rangeDataItem);
