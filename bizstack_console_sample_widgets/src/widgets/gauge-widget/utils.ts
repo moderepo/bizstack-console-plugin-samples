@@ -3,7 +3,7 @@
 import { array, color, percent, Root } from '@amcharts/amcharts5';
 import { DEFAULT_GAUGE_CHART_BAND_WIDTH, GaugeWidgetCustomSettings, GaugeWidgetNumericMetricViewSettings } from './models';
 import { Theme } from '@mui/material';
-import { EntityNumericMetric, ExtEntityNumericMetric } from '@moderepo/bizstack-console-sdk';
+import { EntityNumericMetric, ExtEntityNumericMetric, getValueFromNumericValueRangeSettings } from '@moderepo/bizstack-console-sdk';
 import { AxisBullet, ValueAxis } from '@amcharts/amcharts5/xy';
 import * as am5radar from '@amcharts/amcharts5/radar';
 
@@ -27,12 +27,11 @@ export const createGaugeChart = (params: {
     const defaultMax = typeof params.value === 'number' ? (params.value !== 0 ? params.value + Math.abs(params.value) : 100) : 100;
     const disableRangeSettings =
         params.extNumericMetricInfo.viewSettings?.disableRange ?? params.customSettings.globalNumericMetricsViewSettings?.disableRange;
-    const minValue = disableRangeSettings
-        ? defaultMin
-        : params.extNumericMetricInfo.viewSettings?.range?.min ?? params.numericMetricInfo?.range?.min ?? defaultMin;
-    const maxValue = disableRangeSettings
-        ? defaultMax
-        : params.extNumericMetricInfo.viewSettings?.range?.max ?? params.numericMetricInfo?.range?.max ?? defaultMax;
+    const viewSettingsRange = getValueFromNumericValueRangeSettings(params.extNumericMetricInfo.viewSettings?.range, {
+        entity: params.extNumericMetricInfo.entity,
+    });
+    const minValue = disableRangeSettings ? defaultMin : (viewSettingsRange?.min ?? params.numericMetricInfo?.range?.min ?? defaultMin);
+    const maxValue = disableRangeSettings ? defaultMax : (viewSettingsRange?.max ?? params.numericMetricInfo?.range?.max ?? defaultMax);
 
     // Get the threshold settings
     const lowValueDangerThreshold = params.extNumericMetricInfo.viewSettings?.lowValueDangerThreshold;
